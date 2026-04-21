@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Your Cart | Maged Brand</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: { extend: { colors: { maged: { black: '#0F172A', blue: '#2563EB', blueHover: '#1D4ED8', white: '#FFFFFF', gray: '#F8FAFC' } } } }
+        }
+    </script>
+</head>
+<body class="bg-maged-gray text-maged-black font-sans antialiased flex flex-col min-h-screen">
+
+    <!-- Navbar -->
+    <nav class="bg-maged-black text-maged-white py-4 px-8 sticky top-0 z-50 shadow-lg">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <a href="/" class="flex items-center space-x-2 text-2xl font-bold tracking-widest">
+                <i class="fa-solid fa-store text-maged-blue"></i>
+                <span>MAGED<span class="text-maged-blue">.</span></span>
+            </a>
+            <a href="/" class="text-sm font-semibold hover:text-maged-blue transition"><i class="fa-solid fa-arrow-left"></i> Continue Shopping</a>
+        </div>
+    </nav>
+
+    <!-- Cart Area -->
+    <main class="flex-grow max-w-7xl mx-auto px-8 py-12 w-full">
+        <h1 class="text-3xl font-black text-maged-black mb-8">Your Cart</h1>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-10">
+            <!-- Items List -->
+            <div class="lg:col-span-2 space-y-6">
+                {% if cart_items %}
+                    {% for item in cart_items %}
+                    <div class="bg-maged-white p-6 rounded-2xl shadow-sm border border-gray-100 flex flex-col md:flex-row items-center justify-between gap-4">
+                        <div class="flex-1 w-full text-center md:text-left">
+                            <h3 class="text-xl font-bold">{{ item.product.name }}</h3>
+                            <p class="text-gray-500">Unit Price: ${{ "%.2f"|format(item.product.price) }}</p>
+                            
+                            <!-- Cart CRUD Form -->
+                            <form action="{{ url_for('update_cart', product_id=item.product.id) }}" method="POST" class="flex items-center justify-center md:justify-start space-x-4 mt-4">
+                                <div class="flex items-center border border-gray-200 rounded-lg overflow-hidden w-24">
+                                    <input type="number" name="quantity" value="{{ item.quantity }}" min="1" max="{{ item.product.stock }}" class="w-full px-3 py-1 text-center outline-none bg-gray-50 focus:bg-white focus:ring-2 focus:ring-maged-blue">
+                                </div>
+                                <button type="submit" name="action" value="update" class="text-sm font-semibold text-maged-blue hover:underline bg-blue-50 px-3 py-1.5 rounded-lg transition">Update</button>
+                                <button type="submit" name="action" value="remove" class="text-sm font-semibold text-red-500 hover:text-red-700 bg-red-50 px-3 py-1.5 rounded-lg transition" title="Remove from Cart">
+                                    <i class="fa-solid fa-trash-can"></i>
+                                </button>
+                            </form>
+                        </div>
+                        <div class="text-2xl font-black text-maged-black md:text-right w-full md:w-auto">
+                            <span class="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">Item Total</span>
+                            ${{ "%.2f"|format(item.item_total) }}
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="bg-maged-white p-12 rounded-2xl shadow-sm border border-gray-100 text-center">
+                        <i class="fa-solid fa-cart-shopping text-6xl text-gray-300 mb-4"></i>
+                        <h3 class="text-2xl font-bold">Your cart is empty</h3>
+                        <a href="/" class="inline-block mt-4 text-maged-blue font-semibold hover:underline">Go back to the store</a>
+                    </div>
+                {% endif %}
+            </div>
+
+            <!-- Checkout Form -->
+            {% if cart_items %}
+            <div class="bg-maged-white p-8 rounded-2xl shadow-sm border border-gray-100 h-fit sticky top-28">
+                <h3 class="text-xl font-bold mb-6 border-b pb-4">Order Summary</h3>
+                <div class="flex justify-between mb-6 text-xl">
+                    <span class="text-gray-500 font-semibold">Total</span>
+                    <span class="font-black text-maged-blue">${{ "%.2f"|format(total_price) }}</span>
+                </div>
+
+                <form action="{{ url_for('checkout') }}" method="POST" class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">Full Name</label>
+                        <input type="text" name="customer_name" required placeholder="John Doe" class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-maged-blue outline-none bg-gray-50">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">Phone Number</label>
+                        <input type="tel" name="customer_phone" required placeholder="+20 123 456 7890" class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-maged-blue outline-none bg-gray-50">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">Delivery Address</label>
+                        <textarea name="customer_address" required rows="3" placeholder="123 Maged Street, Cairo" class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-maged-blue outline-none bg-gray-50"></textarea>
+                    </div>
+                    <button type="submit" class="w-full bg-maged-blue hover:bg-maged-blueHover text-white font-bold py-3 rounded-lg shadow-md transition text-lg mt-4">
+                        Confirm Order
+                    </button>
+                </form>
+            </div>
+            {% endif %}
+        </div>
+    </main>
+
+</body>
+</html>

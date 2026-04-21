@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Order Confirmed | Maged Brand</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: { extend: { colors: { maged: { black: '#0F172A', blue: '#2563EB', blueHover: '#1D4ED8', white: '#FFFFFF', gray: '#F8FAFC' } } } }
+        }
+    </script>
+</head>
+<body class="bg-maged-gray text-maged-black font-sans antialiased flex flex-col min-h-screen">
+
+    <!-- Navbar -->
+    <nav class="bg-maged-black text-maged-white py-4 px-8 sticky top-0 z-50 shadow-lg">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <a href="/" class="flex items-center space-x-2 text-2xl font-bold tracking-widest">
+                <i class="fa-solid fa-store text-maged-blue"></i>
+                <span>MAGED<span class="text-maged-blue">.</span></span>
+            </a>
+            <a href="/" class="text-sm font-semibold hover:text-maged-blue transition"><i class="fa-solid fa-house"></i> Back to Store</a>
+        </div>
+    </nav>
+
+    <!-- Invoice Area -->
+    <main class="flex-grow max-w-4xl mx-auto px-4 py-12 w-full flex items-center justify-center">
+        
+        <div class="bg-maged-white w-full rounded-2xl shadow-xl border border-gray-100 overflow-hidden">
+            
+            <!-- Success Header -->
+            <div class="bg-green-50 border-b border-green-100 p-8 text-center">
+                <div class="w-20 h-20 bg-green-500 rounded-full flex items-center justify-center mx-auto mb-4 shadow-md text-white text-4xl">
+                    <i class="fa-solid fa-check"></i>
+                </div>
+                <h1 class="text-3xl font-black text-maged-black mb-2">Congratulations!</h1>
+                <p class="text-green-700 font-medium">Your order has been placed successfully.</p>
+            </div>
+
+            <div class="p-8 md:p-12">
+                <!-- Order & Customer Info Grid -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-10 border-b border-gray-100 pb-10">
+                    <div>
+                        <h3 class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-3">Order Details</h3>
+                        <p class="font-bold text-maged-black text-lg">Order #MGD-{{ "%04d"|format(order.id) }}</p>
+                        <p class="text-gray-500 text-sm mt-1"><i class="fa-regular fa-clock mr-1"></i> {{ order.order_date }}</p>
+                    </div>
+                    <div>
+                        <h3 class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-3">Billed To</h3>
+                        <p class="font-bold text-maged-black text-lg">{{ order.customer_name }}</p>
+                        <p class="text-gray-500 text-sm mt-1"><i class="fa-solid fa-phone mr-1 text-gray-400"></i> {{ order.customer_phone }}</p>
+                        <p class="text-gray-500 text-sm mt-1"><i class="fa-solid fa-location-dot mr-1 text-gray-400"></i> {{ order.customer_address }}</p>
+                    </div>
+                </div>
+
+                <!-- Invoice Items -->
+                <h3 class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-4">Items Purchased</h3>
+                <div class="bg-gray-50 rounded-xl border border-gray-100 overflow-hidden mb-8">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="border-b border-gray-200 text-xs text-gray-400 uppercase tracking-wider">
+                                <th class="px-6 py-4 font-bold">Product</th>
+                                <th class="px-6 py-4 font-bold text-center">Qty</th>
+                                <th class="px-6 py-4 font-bold text-right">Price</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-100">
+                            {% for item in items %}
+                            <tr>
+                                <td class="px-6 py-4 text-maged-black font-semibold">{{ item.name }}</td>
+                                <td class="px-6 py-4 text-gray-600 text-center font-medium">x{{ item.quantity }}</td>
+                                <td class="px-6 py-4 text-maged-black font-bold text-right">${{ "%.2f"|format(item.item_total) }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Total -->
+                <div class="flex justify-between items-center bg-maged-black text-white p-6 rounded-xl shadow-md">
+                    <span class="text-lg font-semibold uppercase tracking-wider text-gray-300">Total Paid</span>
+                    <span class="text-3xl font-black text-maged-blue">${{ "%.2f"|format(order.total_price) }}</span>
+                </div>
+
+                <!-- Action -->
+                <div class="mt-10 text-center">
+                    <a href="/" class="inline-block bg-maged-blue hover:bg-maged-blueHover text-white font-bold py-3 px-8 rounded-full shadow-lg transition transform hover:-translate-y-1">
+                        Continue Shopping <i class="fa-solid fa-arrow-right ml-2"></i>
+                    </a>
+                </div>
+
+            </div>
+        </div>
+
+    </main>
+
+</body>
+</html>

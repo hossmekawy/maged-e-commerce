@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Maged Brand | Official Store</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: { extend: { colors: { maged: { black: '#0F172A', blue: '#2563EB', blueHover: '#1D4ED8', white: '#FFFFFF', gray: '#F8FAFC' } } } }
+        }
+    </script>
+</head>
+<body class="bg-maged-gray text-maged-black font-sans antialiased flex flex-col min-h-screen">
+
+    <nav class="bg-maged-black text-maged-white py-4 px-8 sticky top-0 z-50 shadow-lg overflow-hidden">
+        <div class="max-w-7xl mx-auto flex justify-between items-center relative">
+            
+            <a href="/" class="flex items-center space-x-2 text-2xl font-bold tracking-widest relative z-10 p-2">
+                {% if site_logo %}
+                    <!-- Dynamic uploaded logo positioned stylishly behind the text -->
+                    <img src="{{ url_for('static', filename=site_logo) }}" 
+                         alt="Maged Brand Background Logo" 
+                         class="absolute -left-2 top-0 h-14 w-auto object-contain opacity-25 pointer-events-none blur-[1px]">
+                {% else %}
+                    <!-- Fallback Icon -->
+                    <i class="fa-solid fa-store text-maged-blue mr-2"></i>
+                {% endif %}
+                <span class="relative z-10">MAGED<span class="text-maged-blue">.</span></span>
+            </a>
+
+            <div class="space-x-6 text-sm font-semibold flex items-center z-10">
+                <a href="/admin" class="hover:text-maged-blue transition"><i class="fa-solid fa-user-lock mr-1"></i> Admin</a>
+                <a href="{{ url_for('view_cart') }}" class="bg-maged-blue hover:bg-maged-blueHover px-4 py-2 rounded-full transition flex items-center relative">
+                    <i class="fa-solid fa-cart-shopping mr-2"></i> Cart
+                    {% if session.get('cart') %}
+                    <span class="absolute -top-1 -right-1 bg-red-500 text-white text-xs font-black px-2 py-0.5 rounded-full shadow-md">
+                        {{ session['cart']|length }}
+                    </span>
+                    {% endif %}
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <header class="bg-maged-white border-b border-gray-200 relative overflow-hidden">
+        <!-- Add the logo beautifully faded in the header background too if it exists -->
+        {% if site_logo %}
+            <img src="{{ url_for('static', filename=site_logo) }}" class="absolute -right-20 -top-20 h-96 w-96 object-contain opacity-5 pointer-events-none transform -rotate-12">
+        {% endif %}
+        
+        <div class="max-w-7xl mx-auto px-8 py-20 text-center relative z-10">
+            <h1 class="text-5xl md:text-7xl font-black text-maged-black mb-6">Premium Quality.</h1>
+            <p class="text-lg text-gray-500 mb-10 max-w-2xl mx-auto">Designed for excellence, built for comfort.</p>
+        </div>
+    </header>
+
+    <main class="flex-grow max-w-7xl mx-auto px-8 py-20 w-full">
+        <!-- Flex container for Title and Search Bar -->
+        <div class="flex flex-col md:flex-row justify-between items-center mb-12 gap-6">
+            <h2 class="text-3xl font-black text-maged-black whitespace-nowrap">
+                {% if request.args.get('q') %}
+                    Search Results
+                {% else %}
+                    New Arrivals
+                {% endif %}
+            </h2>
+            
+            <!-- Search Bar Form -->
+            <form action="{{ url_for('store') }}" method="GET" class="w-full md:w-96 flex relative">
+                <input type="text" name="q" value="{{ request.args.get('q', '') }}" placeholder="Search products..." class="w-full pl-5 pr-14 py-3 rounded-full border border-gray-200 focus:border-maged-blue focus:ring-2 focus:ring-blue-100 outline-none transition shadow-sm text-sm">
+                <button type="submit" class="absolute right-1.5 top-1.5 bottom-1.5 bg-maged-black hover:bg-gray-800 text-white w-10 h-10 rounded-full flex items-center justify-center transition shadow-sm">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                </button>
+            </form>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 xl:grid-cols-4 gap-8">
+            {% for product in products %}
+            <div class="bg-maged-white rounded-2xl shadow-sm hover:shadow-xl transition duration-300 border border-gray-100 overflow-hidden flex flex-col group">
+                
+                <!-- Display Image with Hover Cycle Logic (Now Clickable) -->
+                <a href="{{ url_for('product_detail', product_id=product.id) }}" class="block h-64 bg-gray-100 flex items-center justify-center relative overflow-hidden">
+                    {% if product.images and product.images|length > 0 %}
+                        <img src="{{ url_for('static', filename=product.images[0]) }}" 
+                             alt="{{ product.name }}" 
+                             data-images="{% for img in product.images %}{{ url_for('static', filename=img) }}{% if not loop.last %},{% endif %}{% endfor %}"
+                             data-current-index="0"
+                             onmouseenter="startImageCycle(this)"
+                             onmouseleave="stopImageCycle(this)"
+                             class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                    {% else %}
+                        <i class="fa-solid fa-box-open text-6xl text-gray-300"></i>
+                    {% endif %}
+                    <div class="absolute top-4 right-4 bg-maged-black text-white text-xs font-bold px-3 py-1 rounded-full">In Stock</div>
+                </a>
+                
+                <div class="p-6 flex-1 flex flex-col">
+                    <a href="{{ url_for('product_detail', product_id=product.id) }}" class="hover:text-maged-blue transition">
+                        <h3 class="text-xl font-bold text-maged-black mb-1">{{ product.name }}</h3>
+                    </a>
+                    <p class="text-sm text-gray-400 mb-4">{{ product.stock }} available</p>
+                    <div class="mt-auto flex items-center justify-between">
+                        <span class="text-2xl font-black text-maged-blue">${{ "%.2f"|format(product.price) }}</span>
+                        
+                        <!-- Add to Cart Form -->
+                        <form action="{{ url_for('add_to_cart', product_id=product.id) }}" method="POST">
+                            <input type="hidden" name="quantity" value="1">
+                            <button type="submit" class="bg-maged-black hover:bg-gray-800 text-white w-10 h-10 rounded-full flex items-center justify-center transition shadow-md" title="Add to Cart">
+                                <i class="fa-solid fa-plus"></i>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            {% else %}
+            <!-- Empty state for searches -->
+            <div class="col-span-full py-20 flex flex-col items-center justify-center text-center bg-white rounded-2xl border border-gray-100">
+                <i class="fa-solid fa-box-open text-6xl text-gray-300 mb-4"></i>
+                <h3 class="text-2xl font-bold text-maged-black">No products found</h3>
+                <p class="text-gray-500 mt-2">Try searching for something else.</p>
+                {% if request.args.get('q') %}
+                    <a href="/" class="mt-4 text-maged-blue font-semibold hover:underline">Clear Search</a>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+    </main>
+
+    <!-- Custom Image Cycler Script -->
+    <script>
+        function startImageCycle(imgElement) {
+            let images = imgElement.getAttribute('data-images').split(',');
+            if (images.length <= 1) return; 
+
+            let currentIndex = parseInt(imgElement.getAttribute('data-current-index'));
+            currentIndex = (currentIndex + 1) % images.length;
+            imgElement.src = images[currentIndex];
+            imgElement.setAttribute('data-current-index', currentIndex);
+
+            let intervalId = setInterval(() => {
+                currentIndex = parseInt(imgElement.getAttribute('data-current-index'));
+                currentIndex = (currentIndex + 1) % images.length;
+                imgElement.src = images[currentIndex];
+                imgElement.setAttribute('data-current-index', currentIndex);
+            }, 1200); 
+
+            imgElement.setAttribute('data-interval-id', intervalId);
+        }
+
+        function stopImageCycle(imgElement) {
+            let intervalId = imgElement.getAttribute('data-interval-id');
+            if (intervalId) {
+                clearInterval(intervalId);
+                imgElement.removeAttribute('data-interval-id');
+            }
+            
+            let images = imgElement.getAttribute('data-images').split(',');
+            imgElement.src = images[0];
+            imgElement.setAttribute('data-current-index', 0);
+        }
+    </script>
+</body>
+</html>

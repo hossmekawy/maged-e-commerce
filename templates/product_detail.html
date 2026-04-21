@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ product.name }} | Maged Brand</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: { extend: { colors: { maged: { black: '#0F172A', blue: '#2563EB', blueHover: '#1D4ED8', white: '#FFFFFF', gray: '#F8FAFC' } } } }
+        }
+    </script>
+</head>
+<body class="bg-maged-gray text-maged-black font-sans antialiased flex flex-col min-h-screen relative overflow-x-hidden">
+
+    <!-- Navbar with Dynamic Logo -->
+    <nav class="bg-maged-black text-maged-white py-4 px-8 sticky top-0 z-50 shadow-lg overflow-hidden">
+        <div class="max-w-7xl mx-auto flex justify-between items-center relative">
+            
+            <a href="/" class="flex items-center space-x-2 text-2xl font-bold tracking-widest relative z-10 p-2">
+                {% if site_logo %}
+                    <!-- Dynamic uploaded logo positioned stylishly behind the text -->
+                    <img src="{{ url_for('static', filename=site_logo) }}" 
+                         alt="Maged Brand Background Logo" 
+                         class="absolute -left-2 top-0 h-14 w-auto object-contain opacity-25 pointer-events-none blur-[1px]">
+                {% else %}
+                    <!-- Fallback Icon -->
+                    <i class="fa-solid fa-store text-maged-blue mr-2"></i>
+                {% endif %}
+                <span class="relative z-10">MAGED<span class="text-maged-blue">.</span></span>
+            </a>
+
+            <div class="space-x-6 text-sm font-semibold flex items-center z-10">
+                <a href="/admin" class="hover:text-maged-blue transition"><i class="fa-solid fa-user-lock mr-1"></i> Admin</a>
+                <a href="{{ url_for('view_cart') }}" class="bg-maged-blue hover:bg-maged-blueHover px-4 py-2 rounded-full transition flex items-center relative">
+                    <i class="fa-solid fa-cart-shopping mr-2"></i> Cart
+                    {% if session.get('cart') %}
+                    <span class="absolute -top-1 -right-1 bg-red-500 text-white text-xs font-black px-2 py-0.5 rounded-full shadow-md">
+                        {{ session['cart']|length }}
+                    </span>
+                    {% endif %}
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Product Detail Section -->
+    <main class="flex-grow max-w-7xl mx-auto px-4 sm:px-8 py-12 w-full relative">
+        
+        <!-- Premium Background Watermark -->
+        {% if site_logo %}
+            <img src="{{ url_for('static', filename=site_logo) }}" class="absolute right-0 top-32 h-[500px] w-[500px] object-contain opacity-5 pointer-events-none transform -rotate-12 z-0">
+        {% endif %}
+
+        <div class="mb-6 relative z-10">
+            <a href="/" class="text-gray-500 hover:text-maged-blue font-semibold text-sm transition">
+                <i class="fa-solid fa-arrow-left mr-2"></i> Back to Store
+            </a>
+        </div>
+
+        <div class="bg-maged-white rounded-3xl shadow-lg border border-gray-100 overflow-hidden flex flex-col lg:flex-row relative z-10">
+            
+            <!-- Left Side: Image Gallery -->
+            <div class="lg:w-1/2 p-8 bg-gray-50 flex flex-col items-center border-b lg:border-b-0 lg:border-r border-gray-100">
+                
+                <!-- Main Image Viewer -->
+                <div class="w-full h-80 sm:h-96 bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden flex justify-center items-center mb-6">
+                    {% if product.images and product.images|length > 0 %}
+                        <img id="main-image" src="{{ url_for('static', filename=product.images[0]) }}" alt="{{ product.name }}" class="w-full h-full object-cover transition duration-300">
+                    {% else %}
+                        <i class="fa-solid fa-box-open text-9xl text-gray-300"></i>
+                    {% endif %}
+                </div>
+
+                <!-- Interactive Thumbnails -->
+                {% if product.images and product.images|length > 1 %}
+                <div class="flex space-x-3 overflow-x-auto pb-2 w-full justify-center">
+                    {% for img in product.images %}
+                    <button onclick="changeMainImage('{{ url_for('static', filename=img) }}', this)" 
+                            class="thumbnail-btn w-20 h-20 rounded-xl overflow-hidden border-2 {% if loop.first %}border-maged-blue{% else %}border-transparent{% endif %} hover:border-gray-300 transition shrink-0">
+                        <img src="{{ url_for('static', filename=img) }}" class="w-full h-full object-cover">
+                    </button>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </div>
+            
+            <!-- Right Side: Product Information -->
+            <div class="lg:w-1/2 p-8 lg:p-16 flex flex-col justify-center">
+                <div class="mb-3 text-sm font-bold text-maged-blue uppercase tracking-widest">Premium Collection</div>
+                <h1 class="text-4xl lg:text-5xl font-black text-maged-black mb-4">{{ product.name }}</h1>
+                <div class="text-3xl font-black text-maged-black mb-6">${{ "%.2f"|format(product.price) }}</div>
+                
+                <p class="text-gray-500 mb-8 leading-relaxed text-lg">
+                    Experience the ultimate blend of quality and style with the {{ product.name }}. Expertly crafted with precision to elevate your daily look. The signature black, blue, and white aesthetic guarantees you stand out in the Maged way.
+                </p>
+
+                <div class="mb-8">
+                    <span class="inline-flex items-center space-x-2 bg-green-50 text-green-700 font-bold px-4 py-2 rounded-full text-sm border border-green-200">
+                        <i class="fa-solid fa-layer-group"></i>
+                        <span>{{ product.stock }} units available in stock</span>
+                    </span>
+                </div>
+                
+                <form action="{{ url_for('add_to_cart', product_id=product.id) }}" method="POST" class="mt-auto">
+                    <div class="flex flex-col sm:flex-row items-end gap-4">
+                        <div class="w-full sm:w-1/3">
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">Quantity</label>
+                            <input type="number" name="quantity" value="1" min="1" max="{{ product.stock }}" class="w-full px-4 py-4 text-center border border-gray-200 rounded-xl focus:ring-2 focus:ring-maged-blue focus:border-maged-blue outline-none transition bg-gray-50 text-lg font-bold">
+                        </div>
+                        <div class="w-full sm:w-2/3">
+                            <button type="submit" class="w-full bg-maged-blue hover:bg-maged-blueHover text-white font-bold py-4 rounded-xl shadow-lg hover:shadow-xl transition transform hover:-translate-y-1 text-lg flex justify-center items-center">
+                                <i class="fa-solid fa-cart-plus mr-3"></i> Add to Cart
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-maged-black text-maged-white py-8 border-t border-gray-800 mt-auto relative z-10">
+        <div class="max-w-7xl mx-auto px-8 text-center">
+            <span class="text-xl font-bold tracking-widest block mb-2">MAGED<span class="text-maged-blue">.</span></span>
+            <p class="text-gray-400 text-xs">Premium E-commerce System. Built in Egypt Time (EET).</p>
+        </div>
+    </footer>
+
+    <!-- Gallery Script -->
+    <script>
+        function changeMainImage(imageSrc, btnElement) {
+            // Update the main image source
+            document.getElementById('main-image').src = imageSrc;
+            
+            // Remove the active border from all thumbnails
+            const thumbnails = document.querySelectorAll('.thumbnail-btn');
+            thumbnails.forEach(btn => {
+                btn.classList.remove('border-maged-blue');
+                btn.classList.add('border-transparent');
+            });
+
+            // Add the active border to the clicked thumbnail
+            btnElement.classList.remove('border-transparent');
+            btnElement.classList.add('border-maged-blue');
+        }
+    </script>
+</body>
+</html>
